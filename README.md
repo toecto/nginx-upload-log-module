@@ -1,5 +1,9 @@
 # NGINX upload log module
 
+> [!WARNING]
+> **This module is not ready for use yet.**
+> The project is still in the design stage. No installable NGINX module is available.
+
 `ngx_http_upload_log_module` is a proposed dynamic C module for logging individual
 files in multipart HTTP uploads while preserving the original request body.
 
