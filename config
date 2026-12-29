@@ -1,0 +1,8 @@
+ngx_addon_name=ngx_http_upload_log_module
+ngx_module_type=HTTP
+ngx_module_name=$ngx_addon_name
+ngx_module_srcs="$ngx_addon_dir/src/ngx_http_upload_log_module.c
+                 $ngx_addon_dir/src/observer.c
+                 $ngx_addon_dir/src/upload_format.c"
+ngx_module_deps="$ngx_addon_dir/src/observer.h $ngx_addon_dir/src/upload_format.h"
+. auto/module

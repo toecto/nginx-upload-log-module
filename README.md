@@ -1,29 +1,39 @@
 # NGINX upload log module
 
 > [!WARNING]
-> **This module is not ready for use yet.**
-> The project is still in the design stage. No installable NGINX module is available.
+> **This module is not ready for production use.** It is a working prototype.
+> Build it from source for testing. There is no release package yet.
 
-`ngx_http_upload_log_module` is a proposed dynamic C module for logging individual
-files in multipart HTTP uploads while preserving the original request body.
+`ngx_http_upload_log_module` records the form field name, filename and size in
+bytes of each file in a `multipart/form-data` request. It reads the body once
+as NGINX forwards it, without changing the request or storing file contents.
 
-## Planned features
+## Usage
 
-- Streaming multipart inspection with bounded memory.
-- Multiple files per request, including files larger than 5 GiB.
-- Form field name, filename and exact payload size in bytes.
-- JSON and compact text output.
-- No additional body reads, file storage or checksums.
-- Backend-independent operation.
+[Build and load the module](docs/build-and-install.md), then add this example
+to the `http` block. It keeps the regular access log and writes one JSON array
+per complete upload to a separate file.
 
-## Example output
+```nginx
+log_format uploads escape=none '$upload_log_json';
 
-Each file has three values in a fixed order. `name` is the multipart form field
-name, `filename` is the uploaded file's basename and `size` is the payload
-size in bytes. In this request, two files share the `files` field and `extra`
-contains a named empty file.
+server {
+    listen 127.0.0.1:8080;
+    access_log logs/access.log combined;
+    access_log logs/uploads.jsonl uploads if=$upload_loggable;
 
-**JSON — `$upload_log_json`**
+    location /upload/ {
+        upload_log on;
+        client_max_body_size 6g;
+        proxy_http_version 1.1;
+        proxy_request_buffering off;
+        proxy_pass http://127.0.0.1:9000;
+    }
+}
+```
+
+One request with a 5 GiB file, a 3-byte file and a named empty file produces
+the following log entry, expanded here for readability.
 
 ```json
 [
@@ -33,22 +43,19 @@ contains a named empty file.
 ]
 ```
 
-**Compact — `$upload_log_compact`**
+For compact text, use `$upload_log_compact` in the format instead.
 
 ```text
 files:big.bin:5368709120;files:small.bin:3;extra:empty.txt:0
 ```
 
-Compact entries use `name:filename:size` with semicolons only between files.
+Use `$upload_log_status` to diagnose skipped uploads. A complete body does
+not guarantee that the backend accepted the files.
 
-`$upload_loggable` is `1` only for a complete multipart body with at least one
-named file. `$upload_log_status` reports the inspection outcome independently
-of the backend response.
+## Documentation
 
-## Project status
-
-Architecture proposal v0.4. The standalone parser and formatters have passed
-separate tests. NGINX integration and Debian packaging are still planned.
-
-See the [architecture document](docs/nginx-upload-log-architecture.md) for
-implementation details, configuration and verification plans.
+- [Build, install and verify a local upload](docs/build-and-install.md)
+- [Module reference, configuration examples and limits](docs/ngx_http_upload_log_module.md)
+- [Memory leak and code vulnerability report](docs/memory-and-security.md)
+- [Automated tests](tests/README.md)
+- [Architecture proposal](docs/nginx-upload-log-architecture.md)
