@@ -55,6 +55,8 @@ not guarantee that the backend accepted the files.
 ## Documentation
 
 - [Build, install and verify a local upload](docs/build-and-install.md)
+  - [macOS](docs/build-and-install.md#macos) · [Native Windows](docs/build-and-install.md#windows) · [FreeBSD](docs/build-and-install.md#freebsd)
+  - [Debian and Ubuntu](docs/build-and-install.md#debian-and-ubuntu) · [Fedora and RHEL](docs/build-and-install.md#fedora-and-rhel) · [Arch Linux](docs/build-and-install.md#arch-linux)
 - [Module reference, configuration examples and limits](docs/ngx_http_upload_log_module.md)
 - [Memory leak and code vulnerability report](docs/memory-and-security.md)
 - [Automated tests](tests/README.md)
